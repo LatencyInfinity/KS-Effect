@@ -1,0 +1,47 @@
+print("Killsound - Loaded")
+
+
+local player = game.Players.LocalPlayer
+local NIEUWE_ID = "rbxassetid://77729601602126"
+
+-- Change this number to adjust volume (0 is muted, 1 is normal, 2 is double, etc.)
+local VOLUME_SETTING = 8
+
+local function fixKillSound(character)
+    local function search(object)
+        if object:IsA("Sound") and object.Name == "CreditsAdded" then
+            -- Set the ID and Volume immediately
+            object.SoundId = NIEUWE_ID
+            object.Volume = VOLUME_SETTING
+            
+            -- Keep it locked so the game can't overwrite your settings
+            object:GetPropertyChangedSignal("SoundId"):Connect(function()
+                if object.SoundId ~= NIEUWE_ID then
+                    object.SoundId = NIEUWE_ID
+                end
+            end)
+
+            object:GetPropertyChangedSignal("Volume"):Connect(function()
+                if object.Volume ~= VOLUME_SETTING then
+                    object.Volume = VOLUME_SETTING
+                end
+            end)
+        end
+    end
+
+    -- Initial scan of the character
+    for _, child in pairs(character:GetDescendants()) do
+        search(child)
+    end
+
+    -- Catch the sound if it gets added dynamically later
+    character.DescendantAdded:Connect(search)
+end
+
+-- Run it whenever your character spawns
+player.CharacterAdded:Connect(fixKillSound)
+
+-- Run it now if the character is already loaded
+if player.Character then
+    fixKillSound(player.Character)
+end
